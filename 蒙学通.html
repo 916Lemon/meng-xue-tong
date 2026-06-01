@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>蒙学通 MengXueTong</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft Yahei", sans-serif;
+        }
+        :root {
+            --main: #2A6B5B;
+            --light: #f5f5eb;
+            --white: #ffffff;
+            --text: #333333;
+            --gray: #888888;
+            --border: #eee;
+        }
+        body {
+            background-color: var(--light);
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            padding-bottom: 60px;
+        }
+        /* 顶部导航栏 */
+        .app-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: var(--main);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 99;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+        }
+        .app-header h1 {
+            font-size: 18px;
+            font-weight: 500;
+        }
+        /* 底部标签栏 */
+        .app-tab {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 55px;
+            background: var(--white);
+            display: flex;
+            border-top: 1px solid var(--border);
+            z-index: 99;
+        }
+        .tab-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            font-size: 12px;
+        }
+        .tab-item.active {
+            color: var(--main);
+        }
+        .tab-icon {
+            font-size: 20px;
+            margin-bottom: 3px;
+        }
+        /* 页面容器 */
+        .page-wrap {
+            padding-top: 55px;
+        }
+        .page {
+            display: none;
+            padding: 12px;
+        }
+        .page.active {
+            display: block;
+        }
+        /* 卡片样式 */
+        .card {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+        }
+        .card-title {
+            font-size: 16px;
+            color: var(--main);
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding-left: 6px;
+            border-left: 3px solid var(--main);
+        }
+        /* 首页样式 */
+        .banner {
+            background: var(--main);
+            color: var(--white);
+            padding: 20px 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .banner h2 {
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+        .banner p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        .func-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .func-card {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 18px 10px;
+            text-align: center;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+        .func-card .icon {
+            font-size: 26px;
+            color: var(--main);
+            margin-bottom: 8px;
+        }
+        /* 典籍阅读样式 */
+        .book-select {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .book-btn {
+            padding: 6px 12px;
+            background: var(--white);
+            border: 1px solid var(--main);
+            color: var(--main);
+            border-radius: 20px;
+            font-size: 13px;
+        }
+        .book-btn.active {
+            background: var(--main);
+            color: var(--white);
+        }
+        .level-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #e8f1ee;
+            color: var(--main);
+            border-radius: 4px;
+            font-size: 12px;
+            margin-right: 6px;
+        }
+        .audio-btn {
+            display: inline-block;
+            padding: 5px 12px;
+            background: var(--main);
+            color: #fff;
+            border-radius: 4px;
+            font-size: 13px;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+        .article-text {
+            font-size: 17px;
+            margin: 10px 0;
+        }
+        .pinyin {
+            color: #c0392b;
+            font-size: 13px;
+        }
+        .trans {
+            color: #555;
+            font-size: 14px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #ddd;
+        }
+        /* 练习、背诵样式 */
+        .exercise-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .btn {
+            padding: 6px 14px;
+            background: var(--main);
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部标题栏 -->
+    <header class="app-header">
+        <h1>蒙学通 MengXueTong</h1>
+    </header>
+
+    <!-- 主内容区 -->
+    <div class="page-wrap">
+        <!-- 首页 -->
+        <div class="page active" id="page-home">
+            <div class="banner">
+                <h2>蒙学通</h2>
+                <p>留学生专属 · 中国蒙学典籍学习平台</p >
+            </div>
+
+            <div class="card">
+                <div class="card-title">学习分级体系</div>
+                <p><span class="level-tag">L1 入门</span> 字音认读 + 短句朗读</p >
+                <p><span class="level-tag">L2 进阶</span> 句意理解 + 基础典故</p >
+                <p><span class="level-tag">L3 高阶</span> 文化解读 + 跨文化对比</p >
+            </div>
+
+            <div class="func-grid">
+                <div class="func-card" onclick="switchTab(1)">
+                    <div class="icon">📖</div>
+                    <div>典籍精读</div>
+                </div>
+                <div class="func-card" onclick="switchTab(2)">
+                    <div class="icon">🌍</div>
+                    <div>文化对比</div>
+                </div>
+                <div class="func-card" onclick="switchTab(3)">
+                    <div class="icon">✍️</div>
+                    <div>练习测评</div>
+                </div>
+                <div class="func-card" onclick="switchTab(4)">
+                    <div class="icon">🧠</div>
+                    <div>背诵工具</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 典籍精读页 -->
+        <div class="page" id="page-read">
+            <div class="card">
+                <div class="card-title">选择典籍</div>
+                <div class="book-select">
+                    <div class="book-btn active" onclick="changeBook(0)">三字经</div>
+                    <div class="book-btn" onclick="changeBook(1)">弟子规</div>
+                    <div class="book-btn" onclick="changeBook(2)">千字文</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">正文学习</div>
+                <span class="level-tag">L1/L2 内容</span>
+                <div class="audio-btn" onclick="playAudio()">🔊 点击朗读</div>
+                <div class="article-text" id="bookText">
+                    <span class="pinyin">rén zhī chū , xìng běn shàn</span><br>
+                    人之初，性本善。<br>
+                    <span class="pinyin">xìng xiāng jìn , xí xiāng yuǎn</span><br>
+                    性相近，习相远。
+                </div>
+                <div class="trans">
+                    中文释义：人刚出生的时候，本性都是善良的。先天的本性彼此都很接近，后天的习惯却相差很远。<br>
+                    English：At birth, all human beings are inherently good. Natures are similar, but habits become widely different.
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">语法&典故</div>
+                <p>重点字词：<b>初</b>（刚出生）、<b>善</b>（善良）、<b>习</b>（后天习惯）</p >
+                <p>文化解读：这句话是中国传统启蒙思想，强调天性本善，后天学习与环境会改变人。</p >
+            </div>
+        </div>
+
+        <!-- 跨文化对比页 -->
+        <div class="page" id="page-culture">
+            <div class="card">
+                <div class="card-title">中外理念对比</div>
+                <p><b>蒙学思想</b>：人之初，性本善，重视后天教化、修身养性。</p >
+                <p><b>西方观念</b>：更强调个人独立成长，重视家庭教育与自主选择。</p >
+            </div>
+            <div class="card">
+                <div class="card-title">传统礼仪解读</div>
+                <p>古代称谓、师生礼仪、待客之道，是中华传统文化重要组成部分。</p >
+                <p>区分传统文化精华与时代局限，理性学习传统礼仪。</p >
+            </div>
+            <div class="card">
+                <div class="card-title">常见认知误区</div>
+                <p>古代部分规则带有时代局限性，学习时取其精华，结合现代生活理解。</p >
+            </div>
+        </div>
+
+        <!-- 练习测评页 -->
+        <div class="page" id="page-exercise">
+            <div class="card">
+                <div class="card-title">基础练习</div>
+                <div class="exercise-item">
+                    <p>1. “人之初”下一句是？</p >
+                    <button class="btn">查看答案</button>
+                </div>
+                <div class="exercise-item">
+                    <p>2. 翻译：性相近，习相远</p >
+                    <button class="btn">查看解析</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">进阶测评</div>
+                <p>典故问答、句式仿写、口语情景对话</p >
+                <button class="btn">开始闯关</button>
+            </div>
+        </div>
+
+        <!-- 学习助手/背诵页 -->
+        <div class="page" id="page-mine">
+            <div class="card">
+                <div class="card-title">智能背诵</div>
+                <p>分句背诵、填空背诵、全文闯关</p >
+                <button class="btn">开始背诵</button>
+            </div>
+            <div class="card">
+                <div class="card-title">我的学习计划</div>
+                <p>当前等级：L1 入门</p >
+                <p>今日任务：熟读《三字经》前四句</p >
+            </div>
+            <div class="card">
+                <div class="card-title">在线答疑</div>
+                <p>文字/语音提问，解答蒙学字词、文化问题</p >
+                <button class="btn">我要提问</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部标签导航 -->
+    <nav class="app-tab">
+        <div class="tab-item active" onclick="switchTab(0)">
+            <div class="tab-icon">🏠</div>
+            <span>首页</span>
+        </div>
+        <div class="tab-item" onclick="switchTab(1)">
+            <div class="tab-icon">📖</div>
+            <span>精读</span>
+        </div>
+        <div class="tab-item" onclick="switchTab(2)">
+            <div class="tab-icon">🌍</div>
+            <span>文化</span>
+        </div>
+        <div class="tab-item" onclick="switchTab(3)">
+            <div class="tab-icon">✍️</div>
+            <span>练习</span>
+        </div>
+        <div class="tab-item" onclick="switchTab(4)">
+            <div class="tab-icon">👤</div>
+            <span>助手</span>
+        </div>
+    </nav>
+
+    <!-- 音频播放器 -->
+    <audio id="audioPlayer">
+        <source src="" type="audio/mpeg">
+    
+
+    <script>
+        // 页面切换
+        function switchTab(index) {
+            const pages = document.querySelectorAll('.page');
+            const tabs = document.querySelectorAll('.tab-item');
+            pages.forEach(page => page.classList.remove('active'));
+            tabs.forEach(tab => tab.classList.remove('active'));
+            pages[index].classList.add('active');
+            tabs[index].classList.add('active');
+        }
+
+        // 典籍切换
+        const bookData = [
+            // 三字经
+            `<span class="pinyin">rén zhī chū , xìng běn shàn</span><br>
+            人之初，性本善。<br>
+            <span class="pinyin">xìng xiāng jìn , xí xiāng yuǎn</span><br>
+            性相近，习相远。`,
+            // 弟子规
+            `<span class="pinyin">dì zǐ guī , shèng rén xùn</span><br>
+            弟子规，圣人训。<br>
+            <span class="pinyin">shǒu xiào tì , cì jǐn xìn</span><br>
+            首孝悌，次谨信。`,
+            // 千字文
+            `<span class="pinyin">tiān dì xuán huáng , yǔ zhòu hóng huāng</span><br>
+            天地玄黄，宇宙洪荒。<br>
+            <span class="pinyin">rì yuè yíng zè , chén xiù liè zhāng</span><br>
+            日月盈仄，辰宿列张。`
+        ];
+        function changeBook(idx) {
+            const btns = document.querySelectorAll('.book-btn');
+            btns.forEach(btn => btn.classList.remove('active'));
+            btns[idx].classList.add('active');
+            document.getElementById('bookText').innerHTML = bookData[idx];
+        }
+
+        // 朗读模拟
+        function playAudio() {
+            alert("正在播放标准普通话朗读（本地演示版）\n功能说明：正式版可播放真人音频");
+        }
+    </script>
+</body>
+</html>
